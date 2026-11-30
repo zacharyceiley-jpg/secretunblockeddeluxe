@@ -3302,7 +3302,7 @@ function loadFromDeluxe(onLoaded) {
     const featured=(data||[]).map(row=>({
       ...row,
       game:allPublishedGames.find(game=>game.id===row.game_id)
-    })).filter(row=>row.game&&row.game.status==="published"&&validGameUrl(row.game.game_of_day_banner_url));
+    })).filter(row=>row.game&&row.game.status==="published"&&gameOfTheDayBannerUrl(row.game));
     if(!featured.length)return;
     const expiryAt=Math.min(...featured.map(row=>new Date(row.expires_at).getTime()).filter(Number.isFinite));
     if(Number.isFinite(expiryAt)){
@@ -3316,7 +3316,7 @@ function loadFromDeluxe(onLoaded) {
       card.type="button";
       card.className="game-of-day-card";
       card.setAttribute("aria-label","Play "+(row.game.title||"Game of the Day"));
-      card.style.backgroundImage='url("'+row.game.game_of_day_banner_url+'")';
+      card.style.backgroundImage='url("'+gameOfTheDayBannerUrl(row.game).replace(/["\\\\]/g,"\\\\      card.style.backgroundImage='url("'+row.game.game_of_day_banner_url+'")';")+'")';
       const copy=document.createElement("div");
       const label=document.createElement("span");
       label.textContent="GAME OF THE DAY";
@@ -3330,12 +3330,17 @@ function loadFromDeluxe(onLoaded) {
     section.style.display="block";
   }
 
+  function gameOfTheDayBannerUrl(game){
+    if(!game)return "";
+    return [game.game_of_day_banner_url,game.title_image_url,game.thumbnail_url,game.icon_url]
+      .find(url=>validGameUrl(url)) || "";
+  }
   function renderGameOfTheDayAdmin(){
     if(currentRole!=="admin")return;
     const games=adminAllGames.filter(game=>game.status==="published");
     const options='<option value="">Select a published game</option>'+games.map(game=>{
-      const hasBanner=validGameUrl(game.game_of_day_banner_url);
-      return '<option value="'+escapeHtml(game.id)+'" '+(!hasBanner?'disabled':'')+'>'+escapeHtml(game.title||"Untitled Game")+(hasBanner?"":" — banner image required")+'</option>';
+      const hasBanner=!!gameOfTheDayBannerUrl(game);
+      return '<option value="'+escapeHtml(game.id)+'" '+(!hasBanner?'disabled':'')+'>'+escapeHtml(game.title||"Untitled Game")+(hasBanner?"":" — no usable image")+'</option>';
     }).join("");
     for(let slot=1;slot<=3;slot++){
       const select=$("gameOfDaySelect"+slot);
@@ -3370,7 +3375,7 @@ function loadFromDeluxe(onLoaded) {
     if(ids.some(id=>!id)){if(status)status.textContent="Choose a game for all three slots.";return;}
     if(new Set(ids).size!==3){if(status)status.textContent="Choose three different games.";return;}
     const selected=ids.map(id=>adminAllGames.find(game=>game.id===id));
-    if(selected.some(game=>!game||game.status!=="published"||!validGameUrl(game.game_of_day_banner_url))){
+    if(selected.some(game=>!game||game.status!=="published"||!gameOfTheDayBannerUrl(game))){
       if(status)status.textContent="Each selected game must be published and have a valid banner image.";
       return;
     }
