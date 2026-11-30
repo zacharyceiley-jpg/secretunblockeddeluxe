@@ -3316,7 +3316,7 @@ function loadFromDeluxe(onLoaded) {
       card.type="button";
       card.className="game-of-day-card";
       card.setAttribute("aria-label","Play "+(row.game.title||"Game of the Day"));
-      card.style.backgroundImage='url("'+gameOfTheDayBannerUrl(row.game).replace(/["\\\\]/g,"\\\\      card.style.backgroundImage='url("'+row.game.game_of_day_banner_url+'")';")+'")';
+      card.style.backgroundImage="url("+JSON.stringify(gameOfTheDayBannerUrl(row.game))+")";
       const copy=document.createElement("div");
       const label=document.createElement("span");
       label.textContent="GAME OF THE DAY";
